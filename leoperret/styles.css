@@ -610,3 +610,15 @@ body.is-intro .brand { visibility: hidden; }
 
 /* image qui glisse d'une page à l'autre */
 .ghost { position: fixed; z-index: 30; margin: 0; object-fit: cover; pointer-events: none; background: var(--ph); }
+
+/* téléphone facultatif avec indicatif */
+.c-opt-label { color: var(--mute); }
+.c-tel { display: flex; gap: 14px; align-items: end; }
+.c-tel select {
+  flex: 0 0 auto; width: 9.5em; border: 0; border-bottom: 1px solid var(--line); border-radius: 0;
+  background: transparent; padding: 6px 0 8px; font: inherit; font-size: var(--fs-s); color: var(--ink);
+  appearance: none; -webkit-appearance: none; cursor: pointer; transition: border-color .3s var(--ease);
+}
+.c-tel select:focus { border-color: var(--ink); outline: none; }
+.c-tel input { flex: 1 1 auto; }
+.c-tel input::placeholder { color: var(--line); }

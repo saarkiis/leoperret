@@ -12,7 +12,7 @@
   // Le formulaire n'envoie réellement que sur le site en ligne. Envoi par FormSubmit
   // (gratuit, sans compte) vers FORM_TO, avec FORM_CC en copie.
   const FORM_LIVE = /(^|\.)leoperret\.com$|\.github\.io$/.test(location.hostname);
-  const FORM_TO = 'leo16.perret@gmail.com';
+  const FORM_TO = '2134968f3bf957e5f9d1edab3038e88c'; // alias FormSubmit (l'adresse n'apparaît plus dans le code)
   const FORM_CC = 'contact@leoperret.com';
 
   let lastIndex = 0;
@@ -583,6 +583,7 @@
           <p class="hp" aria-hidden="true"><label>Leave empty <input name="_honey" tabindex="-1" autocomplete="off"></label></p>
           <div class="field"><label class="caps" for="f-name">Name</label><input id="f-name" name="name" autocomplete="name" required></div>
           <div class="field"><label class="caps" for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+          <div class="field c-phone"><label class="caps" for="f-tel">Phone <span class="c-opt-label">(optional)</span></label><div class="c-tel"><select id="f-dial" name="dial" aria-label="Country code"><option value="+33" selected>France +33</option><option value="+32">Belgium +32</option><option value="+41">Switzerland +41</option><option value="+352">Luxembourg +352</option><option value="+377">Monaco +377</option><option value="+39">Italy +39</option><option value="+34">Spain +34</option><option value="+351">Portugal +351</option><option value="+49">Germany +49</option><option value="+43">Austria +43</option><option value="+31">Netherlands +31</option><option value="+45">Denmark +45</option><option value="+46">Sweden +46</option><option value="+47">Norway +47</option><option value="+358">Finland +358</option><option value="+353">Ireland +353</option><option value="+44">United Kingdom +44</option><option value="+48">Poland +48</option><option value="+420">Czechia +420</option><option value="+30">Greece +30</option><option value="+90">Turkey +90</option><option value="+961">Lebanon +961</option><option value="+374">Armenia +374</option><option value="+972">Israel +972</option><option value="+971">United Arab Emirates +971</option><option value="+966">Saudi Arabia +966</option><option value="+974">Qatar +974</option><option value="+212">Morocco +212</option><option value="+213">Algeria +213</option><option value="+216">Tunisia +216</option><option value="+20">Egypt +20</option><option value="+27">South Africa +27</option><option value="+1">United States / Canada +1</option><option value="+52">Mexico +52</option><option value="+55">Brazil +55</option><option value="+54">Argentina +54</option><option value="+56">Chile +56</option><option value="+57">Colombia +57</option><option value="+81">Japan +81</option><option value="+82">South Korea +82</option><option value="+86">China +86</option><option value="+852">Hong Kong +852</option><option value="+886">Taiwan +886</option><option value="+65">Singapore +65</option><option value="+91">India +91</option><option value="+66">Thailand +66</option><option value="+61">Australia +61</option><option value="+64">New Zealand +64</option></select><input id="f-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="6 12 34 56 78"></div></div>
           <div class="field"><label class="caps" for="f-msg">Message</label><textarea id="f-msg" name="message" rows="4" required></textarea></div>
           <div class="c-designs">
             <p class="c-req caps" aria-live="polite"></p>
@@ -648,8 +649,16 @@
       say('Sending…');
       try {
         const data = Object.fromEntries(new FormData(form));
+        // téléphone facultatif : indicatif + numéro en un seul champ, rien si vide
+        const tel = (data.tel || '').trim();
+        delete data.dial; delete data.tel;
+        if (tel) data.phone = `${form.querySelector('#f-dial').value} ${tel.replace(/^0+/, '')}`;
+        // le service peut être lent : au-delà de 25 s on abandonne et on propose l'e-mail direct
+        const ctl = new AbortController();
+        const giveUp = setTimeout(() => ctl.abort(), 25000);
         const res = await fetch(`https://formsubmit.co/ajax/${FORM_TO}`, {
           method: 'POST',
+          signal: ctl.signal,
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify({
             ...data,
@@ -660,6 +669,7 @@
             _captcha: 'false',
           }),
         });
+        clearTimeout(giveUp);
         const out = await res.json().catch(() => ({}));
         if (!res.ok || String(out.success) !== 'true') throw new Error(out.message || res.status);
         const forHer = isEgg(form.querySelector('#f-name').value);
